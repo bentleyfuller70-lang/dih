@@ -1,0 +1,93 @@
+<!doctype html>
+ctx.fillStyle = 'rgba(2,6,23,0.6)';
+ctx.fillRect(W/2 - 160, H/2 - 54, 320, 100);
+ctx.fillStyle = '#e6eef6';
+ctx.textAlign = 'center';
+ctx.font = '20px system-ui, Arial';
+ctx.fillText('Game Over — Click / Space to retry', W/2, H/2 - 12);
+ctx.font = '13px system-ui, Arial';
+ctx.fillStyle = '#9fb3c9';
+ctx.fillText('Score: ' + Math.floor(distance), W/2, H/2 + 14);
+ctx.textAlign = 'start';
+}
+}
+
+
+// small starfield for depth
+const stars = [];
+for(let i=0;i<80;i++) stars.push({x:Math.random()*W,y:Math.random()*(H-140),s:Math.random()*1.6+0.2});
+function drawStars(){
+for(const s of stars){
+s.x -= 0.3; if(s.x < -2) s.x = W + 2;
+ctx.globalAlpha = 0.8;
+ctx.fillStyle = 'rgba(255,255,255,0.7)';
+ctx.fillRect(s.x, s.y, s.s, s.s);
+ctx.globalAlpha = 1;
+}
+}
+
+
+function roundRect(ctx,x,y,w,h,r,fill,doFill){
+ctx.beginPath();
+ctx.moveTo(x+r,y);
+ctx.arcTo(x+w,y,x+w,y+h,r);
+ctx.arcTo(x+w,y+h,x,y+h,r);
+ctx.arcTo(x,y+h,x,y,r);
+ctx.arcTo(x,y,x+w,y,r);
+ctx.closePath();
+if(doFill){ ctx.fillStyle = fill; ctx.fill(); }
+}
+
+
+// Game loop (time-based)
+let last = performance.now();
+function loop(now){
+const dt = Math.min(40, now - last);
+update(dt);
+draw();
+last = now;
+requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+
+// Input
+function doJump(){
+if(!running){ reset(); beep(880,0.08,'sine',0.06); return; }
+if(player.onGround){
+player.vy = jumpVel;
+player.onGround = false;
+beep(880,0.1,'sine',0.06);
+}
+}
+
+
+window.addEventListener('keydown', e => { if(e.code === 'Space'){ e.preventDefault(); doJump(); } });
+canvas.addEventListener('pointerdown', e => { doJump(); });
+
+
+startBtn.addEventListener('click', ()=>{ reset(); });
+muteBtn.addEventListener('click', ()=>{ mute = !mute; muteBtn.textContent = mute ? 'Unmute' : 'Mute'; });
+
+
+// responsive
+window.addEventListener('resize', ()=>{
+const rect = canvas.getBoundingClientRect();
+W = canvas.width = rect.width; // keep internal resolution match CSS width
+H = canvas.height = 420;
+});
+
+
+// initialize
+(function init(){
+// set player on ground
+player.y = groundY - player.h;
+// seed a couple obstacles so the player has something to see before starting
+obstacles.push({x: W + 120, w: 36, h: 48, color:'#ef4444'});
+obstacles.push({x: W + 300, w: 22, h: 70, color:'#ef4444'});
+})();
+
+
+</script>
+</body>
+</html>
